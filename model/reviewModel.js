@@ -20,12 +20,23 @@ const reviewSchema = new mongoose.Schema({
         ref:"Tour"  
     },
     createdAt:{
-        type:Date,default:Date.now()
+        type:Date,
+        default:Date.now()
     },
 },{
     toJSON:{virtuals:true},
     toObject:{virtuals:true}    
 });
+// reviewSchema.pre(/^find/,function(next){
+//     this.populate({
+//         path:"user",
+//         select:"name email"
+//     }).populate({
+//         path:"tour",
+        
+//     })
+//     next();
+// })
 
 const  Review= mongoose.model("Review",reviewSchema);
 module.exports=Review;

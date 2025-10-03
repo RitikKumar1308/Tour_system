@@ -11,6 +11,7 @@ const hpp = require('hpp');
 const morgan = require('morgan');
 const tourRouter = require('./router/tourRouter');
 const userRouter = require('./router/userRouter');
+const reviewRouter = require('./router/reviewRouter')
 const app= express();
 app.use(helmet());
 app.use(express.json());
@@ -38,6 +39,8 @@ app.use(hpp({
 
 app.use("/api/v1/tours",tourRouter);
 app.use("/api/v1/users",userRouter);
+app.use("/api/v1/reviews",reviewRouter);
+
 
 // app.get('/api/v1/tours',getAllTours);
 // app.post('/api/v1/tours/',createTour);

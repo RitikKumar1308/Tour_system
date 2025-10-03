@@ -2,9 +2,12 @@ const express = require('express');
 const router=express.Router();
 const tourController = require('../controller/tourController');
 const authController = require('../controller/authController');
+const reviewRouter = require('./reviewRouter');
 // router.param("id",tourController.checkinId)
 router.route('/tourStats').get(tourController.tourStats)
 router.route('/monthlyPlan/:year').get(tourController.monthlyPlan);
+
+router.use('/:tourId/reviews',reviewRouter);
 
 
 router.route('/')

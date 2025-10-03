@@ -2,6 +2,7 @@ const dotenv = require('dotenv');
 const mongoose = require('mongoose');
 dotenv.config({path:"./config.env"})
 process.on('uncaughtException',(err)=>{
+    console.log(err);
     console.log("uncaught exception is ",err.name);
     console.log("uncaught exception message",err.message);
     process.exit(1);

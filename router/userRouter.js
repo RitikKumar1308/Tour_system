@@ -9,6 +9,7 @@ router.post('/forgotPassword',authController.forgetPassword);
 router.patch('/resetpassword/:token',authController.resetPassword);
 router.post('/updatePassword',authController.protect,authController.updatePassword);
 router.post('/updateme',authController.protect,authController.updateMe);
+router.post('/deleteme',authController.protect,authController.deleteMe);
 
 router.route('/')
 .get(userController.getAllUsers)
@@ -17,5 +18,5 @@ router.route('/')
 router.route('/:id')
 .get(userController.getUserById)
 .patch(userController.updateUser)
-.delete(userController.deleteUser);
+.delete(authController.protect, authController.restrictsTo("admin","lead-guide"),userController.deleteUser);
 module.exports=router;

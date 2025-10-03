@@ -1,7 +1,8 @@
 const fs=require('fs'); 
 const tourModel=require('../model/toursModel');
 const appError = require('../utils/errorHandle');
-const catchAsync = require('../utils/catchAsync');  
+const catchAsync = require('../utils/catchAsync');
+const factoryHandler=require('./handlerFactory')  
 const { start } = require('repl');
 class ApiFeatures{
     constructor(query,querystr){
@@ -53,88 +54,83 @@ class ApiFeatures{
 //         fn(req,res,next).catch(next);
 //     }
 // }
-exports. getAllTours= catchAsync (async(req,res,next)=>{
+// exports. getAllTours= catchAsync (async(req,res,next)=>{
     
-        //filtering
-        // let queryobj={...req.query};
-        // const excludeFields=['limit','sort','page','fields'];
-        // excludeFields.forEach((el)=> {delete queryobj[el]});
-        // //advance filtering
-        // let querystr=JSON.stringify(queryobj);
-        // queryobj=JSON.parse(querystr.replace(/\b gte|gt|lte|lt \b/g,match=>`$${match}`));
+//         //filtering
+//         // let queryobj={...req.query};
+//         // const excludeFields=['limit','sort','page','fields'];
+//         // excludeFields.forEach((el)=> {delete queryobj[el]});
+//         // //advance filtering
+//         // let querystr=JSON.stringify(queryobj);
+//         // queryobj=JSON.parse(querystr.replace(/\b gte|gt|lte|lt \b/g,match=>`$${match}`));
 
 
-        // const features = new ApiFeatures(tourModel.find(),req.query).filter().sort().fields().pages();  
-            // const tours=await features.query;
-        const tours=await tourModel.find();
+//         // const features = new ApiFeatures(tourModel.find(),req.query).filter().sort().fields().pages();  
+//             // const tours=await features.query;
+//         const tours=await tourModel.find();
        
-        // const query = tourModel.find(queryobj);
-        //  //sorting
-        // if(req.query.sort){
-        //     let sortBy=req.query.sort.split(",").join(" ");
-        //      query.sort(sortBy);  
-        // }
-        // else{
-        //     query.sort("-createdAt");
-        // }
-        // //fields limiting
-        // if(req.query.fields){
-        //     let fields=req.query.fields.split(",").join(" ");
-        //     query.select(fields);
-        // }else{
-        //     query.select("-__v -createdAt");
-        // }
+//         // const query = tourModel.find(queryobj);
+//         //  //sorting
+//         // if(req.query.sort){
+//         //     let sortBy=req.query.sort.split(",").join(" ");
+//         //      query.sort(sortBy);  
+//         // }
+//         // else{
+//         //     query.sort("-createdAt");
+//         // }
+//         // //fields limiting
+//         // if(req.query.fields){
+//         //     let fields=req.query.fields.split(",").join(" ");
+//         //     query.select(fields);
+//         // }else{
+//         //     query.select("-__v -createdAt");
+//         // }
 
-        // //pagination
+//         // //pagination
      
         
-        // const tours=await query;
-        return res.status(200).json({status:"sucess",result:tours.length,data:{tours:tours}})
+//         // const tours=await query;
+//         return res.status(200).json({status:"sucess",result:tours.length,data:{tours:tours}})
 
-});
-exports. createTour= catchAsync(async(req,res,next)=>{
+// });
+exports.getAllTours=factoryHandler.getAll(tourModel);
+// exports. createTour= catchAsync(async(req,res,next)=>{
     
-         // const newTour =Object.assign({id:newId},req.body);
-            // const newTour = new tourModel(req.body);
-            // newTour.save().then(()=>{
-            //     return res.status(201).json({status:"success",data:{tour:newTour}})
-            // })
-           const tour= await tourModel.create(req.body);
-              return res.status(201).json({status:"success",data:{tour:tour}})
+//          // const newTour =Object.assign({id:newId},req.body);
+//             // const newTour = new tourModel(req.body);
+//             // newTour.save().then(()=>{
+//             //     return res.status(201).json({status:"success",data:{tour:newTour}})
+//             // })
+//            const tour= await tourModel.create(req.body);
+//               return res.status(201).json({status:"success",data:{tour:tour}})
 
         
         
-});
-exports. getTourById=catchAsync( async(req,res,next)=>{
-    console.log("here is id",req.params.id);
+// });
+exports. createTour=factoryHandler.createOne(tourModel);
+// exports. getTourById=catchAsync( async(req,res,next)=>{
+//     console.log("here is id",req.params.id);
     
-        const tour= await tourModel.findById({_id:req.params.id}).populate({
-            path:'guides',
-            select:"-__v -_id"
-        })
-        console.log("here is tour",tour);
-        if(!tour){
-            // return res.status(404).json({status:"fail",message:"Invalid Id"})
-            return next(new appError("invalid _id",404))
-        }
-        return res.status(200).json({status:"sucess",data:{tour:tour}});
+//         const tour= await tourModel.findById({_id:req.params.id}).populate({
+//             path:'guides',
+//             select:"-__v -_id"
+//         }).populate({
+//             "path" :'reviews'
+//         })
+//         console.log("here is tour",tour);
+//         if(!tour){
+//             // return res.status(404).json({status:"fail",message:"Invalid Id"})
+//             return next(new appError("invalid _id",404))
+//         }
+//         return res.status(200).json({status:"sucess",data:{tour:tour}});
     
     
 
-});
-exports. updateTour= catchAsync(async(req,res,next)=>{
-   
-   // return res.status(200).json({status:"sucess",data:"<data is updated >"})
-});
-exports. deleteTour= catchAsync(async(req,res,next)=>{
-        const tour= await tourModel.findByIdAndDelete(req.params.id);
-        if(!tour){
-            return next(new appError("invalid _id",404))
-        }   
-        return res.status(204).json({status:"sucess",data:null})
-     
-    //return res.status(204).json({status:"sucess",data:null})
-});
+// });
+exports.getTourById=factoryHandler.getOne(tourModel,[{path:'guides',select:"-__v -_id"},{path:'reviews'}]);
+
+exports. updateTour= factoryHandler.updateOne(tourModel);
+exports. deleteTour=  factoryHandler.deletedOne(tourModel);
 
 exports.tourStats= catchAsync(async(req,res,next)=>{
     
