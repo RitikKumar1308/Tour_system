@@ -147,9 +147,32 @@ tourSchema.pre(/^find/,function(next){
 
 // aggregation middleware
 tourSchema.pre("aggregate",function(next){
-    this.pipeline().unshift({$match:{$ne:true}})
-    next();
+    // this.pipeline().unshift({$match:{$ne:true}});
+    // console.log("dsfdd");
+    // console.log(this.pipeline());
+    // next();
+    
+    const pipeline = this.pipeline();
+
+  // Check if first stage is $geoNear
+  const hasGeoNear = pipeline.length && pipeline[0].$geoNear;
+
+  const matchStage = { $match: { secretTour: { $ne: true } } };
+
+  if (hasGeoNear) {
+    // Insert $match AFTER $geoNear
+    pipeline.splice(1, 0, matchStage);
+  } else {
+    // Add $match at the beginning if no $geoNear
+    pipeline.unshift(matchStage);
+  }
+
+  console.log("Final Pipeline:", JSON.stringify(this.pipeline(), null, 2));
+  next();
 })
+tourSchema.index({price:1,ratingsAverage:-1});
+tourSchema.index({ startLocation: "2dsphere" });
+
 
 const Tour =mongoose.model('Tour',tourSchema);
 module.exports = Tour;

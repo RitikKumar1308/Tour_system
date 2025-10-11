@@ -200,3 +200,58 @@ exports.monthlyPlan = catchAsync(async(req,res,next)=>{
         return res.status(200).json({status:"sucess",data:{plan:plan}})
     
 });
+exports.getTourWithIn= catchAsync(async(req,res,next)=>{
+    console.log("hiiii");
+    const {distance,latlng,unit}=req.params;
+    console.log("unit is here ",unit);
+    const[lat,lng]=latlng.split(',');
+    if(!lat || !lng){
+        return next(new appError("please provide  lat and lng",400))
+    }
+    const radius = unit=='mi'?distance/3963.2:distance/6378.1;
+
+    const tours = await tourModel.find({startLocation:{$geoWithin:{$centerSphere:[[lng*1,lat*1],radius]}}})
+    return res.status(200).send({
+        result:tours.length,
+        tours
+    })
+})
+
+exports.distanceFromPoint = catchAsync(async (req, res, next) => {
+  const { latlng, unit } = req.params;
+  console.log("unit is here:", unit);
+
+  const [lat, lng] = latlng.split(',');
+
+  if (!lat || !lng) {
+    return next(new appError("Please provide latitude and longitude", 400));
+  }
+
+  // Convert unit (km or mi)
+  const multiplier = unit === 'mi' ? 0.000621371 : 0.001; // miles or kilometers
+
+  const distances = await tourModel.aggregate([
+    {
+      $geoNear: {
+        near: {
+          type: "Point",
+          coordinates: [lng * 1, lat * 1],
+        },
+        distanceField: "distance",
+        distanceMultiplier: multiplier,
+      },
+    },
+    {
+      $project: {
+        name: 1,
+        distance: 1,
+      },
+    },
+  ]);
+
+  res.status(200).json({
+    status: "success",
+    results: distances.length,
+    data: { distances },
+  });
+});

@@ -11,10 +11,15 @@ router.post('/updatePassword',authController.protect,authController.updatePasswo
 router.post('/updateme',authController.protect,authController.updateMe);
 router.post('/deleteme',authController.protect,authController.deleteMe);
 
+router.get('/me',authController.protect,userController.getMe,userController.getUserById);
+
+router.use(authController.protect);
+
 router.route('/')
 .get(userController.getAllUsers)
 .post(userController.createUser);
 
+router.use(authController.restrictsTo("admin","lead-guide"));
 router.route('/:id')
 .get(userController.getUserById)
 .patch(userController.updateUser)
